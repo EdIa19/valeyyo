@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Ti, Mi Amor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --crimson: #8B0000;
+  --wine: #5C0A1E;
+  --rose: #C9526A;
+  --blush: #E8A0A8;
+  --cream: #FDF6F0;
+  --charcoal: #1A1A1A;
+  --dark: #0D0D0D;
+  --gold: #C9A96E;
+  --muted: #8A7070;
+  --glass: rgba(255,255,255,0.04);
+  --border: rgba(201,82,106,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--dark);
+  color:var(--cream);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--dark);}
+::-webkit-scrollbar-thumb{background:var(--wine);border-radius:2px;}
+
+/* ══════════════════════════
+   AUTH SCREEN
+══════════════════════════ */
+#authScreen{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(92,10,30,0.55) 0%,transparent 70%),var(--dark);
+  padding:20px;
+}
+.auth-card{
+  width:100%;max-width:420px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  padding:48px 40px;
+  position:relative;
+}
+.auth-card::before{
+  content:'♥';
+  position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+  font-size:2.5rem;color:var(--rose);
+  text-shadow:0 0 30px rgba(201,82,106,0.6);
+}
+.auth-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem;font-style:italic;
+  color:var(--blush);text-align:center;
+  margin-bottom:8px;
+}
+.auth-sub{font-size:0.7rem;letter-spacing:0.2em;color:var(--muted);text-align:center;text-transform:uppercase;margin-bottom:36px;}
+.auth-tabs{display:flex;margin-bottom:28px;border-bottom:1px solid var(--border);}
+.auth-tab{
+  flex:1;padding:10px;text-align:center;
+  font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;transition:color 0.3s;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.auth-tab.active{color:var(--rose);border-bottom-color:var(--rose);}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--rose);margin-bottom:6px;}
+.field input,.field select,.field textarea{
+  width:100%;background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);color:var(--cream);
+  padding:12px 16px;font-family:'Jost',sans-serif;font-size:0.85rem;
+  outline:none;transition:border-color 0.3s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rose);}
+.field select option{background:var(--charcoal);}
+.btn-primary{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--wine),var(--crimson));
+  border:none;color:var(--cream);
+  font-family:'Jost',sans-serif;font-size:0.75rem;
+  letter-spacing:0.25em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.3s;margin-top:8px;
+}
+.btn-primary:hover{filter:brightness(1.2);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
+.auth-error{color:#ff6b6b;font-size:0.75rem;margin-top:10px;text-align:center;}
+
+/* ══════════════════════════
+   MAIN APP
+══════════════════════════ */
+#app{display:none;}
+
+/* NAV */
+.topnav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(13,13,13,0.92);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.nav-brand{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:1.3rem;color:var(--blush);
+}
+.nav-right{display:flex;align-items:center;gap:16px;}
+.notif-btn{
+  position:relative;background:none;border:none;
+  color:var(--cream);cursor:pointer;font-size:1.1rem;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+}
+.notif-badge{
+  position:absolute;top:4px;right:4px;
+  width:8px;height:8px;background:var(--rose);
+  border-radius:50%;display:none;
+  box-shadow:0 0 8px rgba(201,82,106,0.8);
+}
+.user-chip{
+  display:flex;align-items:center;gap:8px;
+  font-size:0.75rem;color:var(--muted);
+}
+.user-chip span{color:var(--blush);}
+.logout-btn{
+  background:none;border:1px solid var(--border);
+  color:var(--muted);cursor:pointer;
+  padding:6px 14px;font-size:0.65rem;letter-spacing:0.15em;
+  text-transform:uppercase;transition:all 0.3s;font-family:'Jost',sans-serif;
+}
+.logout-btn:hover{border-color:var(--rose);color:var(--rose);}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:80px 20px 60px;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(92,10,30,0.5) 0%,transparent 70%);
+}
+#petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.petal{position:absolute;top:-20px;animation:fall linear infinite;opacity:0;}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:0;}
+  10%{opacity:0.5;}90%{opacity:0.2;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+.hero-eyebrow{font-size:0.62rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--rose);margin-bottom:18px;animation:fadeUp 1s ease 0.3s both;}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,10vw,7.5rem);font-weight:300;line-height:0.9;
+  text-align:center;color:var(--cream);
+  animation:fadeUp 1s ease 0.5s both;
+}
+.hero-title em{font-style:italic;color:var(--blush);display:block;}
+.hero-date{
+  margin-top:40px;text-align:center;
+  animation:fadeUp 1s ease 0.7s both;
+}
+.hero-date-label{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--rose);margin-bottom:6px;}
+.hero-date-val{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,4vw,2.5rem);font-style:italic;color:var(--blush);}
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  animation:fadeUp 1s ease 1s both;
+}
+.scroll-hint span{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted);}
+.scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,var(--rose),transparent);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION WRAPPER ── */
+.page-section{
+  padding:80px 0;
+  border-top:1px solid rgba(201,82,106,0.08);
+}
+.container{max-width:900px;margin:0 auto;padding:0 24px;}
+.section-head{text-align:center;margin-bottom:48px;}
+.section-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--rose);display:block;margin-bottom:10px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:300;color:var(--cream);}
+.section-title em{font-style:italic;color:var(--blush);}
+
+/* TOGGLE SECTION */
+.toggle-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:20px 28px;
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--cream);cursor:pointer;
+  font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-style:italic;
+  transition:all 0.3s;text-align:left;
+  margin-bottom:0;
+}
+.toggle-btn:hover{border-color:var(--rose);background:rgba(201,82,106,0.06);}
+.toggle-icon{font-size:0.8rem;color:var(--rose);transition:transform 0.3s;font-style:normal;font-family:'Jost',sans-serif;}
+.toggle-btn.open .toggle-icon{transform:rotate(180deg);}
+.collapsible{
+  overflow:hidden;max-height:0;
+  transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.collapsible.open{max-height:4000px;}
+.collapsible-inner{
+  padding:28px;
+  background:rgba(0,0,0,0.2);
+  border:1px solid var(--border);border-top:none;
+}
+
+/* ADD BUTTON */
+.add-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;
+  background:none;border:1px solid var(--border);
+  color:var(--rose);cursor:pointer;
+  font-family:'Jost',sans-serif;font-size:0.7rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  transition:all 0.3s;margin-bottom:20px;
+}
+.add-btn:hover{background:rgba(201,82,106,0.1);border-color:var(--rose);}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);
+  z-index:1000;display:none;
+  align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--charcoal);border:1px solid var(--border);
+  width:100%;max-width:520px;max-height:90vh;
+  overflow-y:auto;padding:36px 32px;
+  position:relative;
+}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-style:italic;
+  color:var(--blush);margin-bottom:24px;
+}
+.modal-close{
+  position:absolute;top:16px;right:20px;
+  background:none;border:none;color:var(--muted);
+  font-size:1.4rem;cursor:pointer;transition:color 0.3s;
+}
+.modal-close:hover{color:var(--rose);}
+.btn-row{display:flex;gap:10px;margin-top:8px;}
+.btn-secondary{
+  flex:1;padding:12px;
+  background:none;border:1px solid var(--border);color:var(--muted);
+  font-family:'Jost',sans-serif;font-size:0.7rem;
+  letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;
+  transition:all 0.3s;
+}
+.btn-secondary:hover{border-color:var(--muted);color:var(--cream);}
+
+/* CARDS */
+.cards-grid{display:flex;flex-direction:column;gap:10px;}
+.content-card{
+  background:var(--glass);border:1px solid var(--border);
+  padding:20px 24px;position:relative;
+  transition:border-color 0.3s;
+}
+.content-card:hover{border-color:rgba(201,82,106,0.4);}
+.card-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.card-date-badge{
+  font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--rose);
+  background:rgba(201,82,106,0.1);
+  padding:3px 10px;
+}
+.card-author{font-size:0.65rem;color:var(--muted);}
+.card-actions{display:flex;gap:8px;}
+.card-act{
+  background:none;border:none;color:var(--muted);
+  cursor:pointer;font-size:0.8rem;transition:color 0.3s;padding:2px 6px;
+}
+.card-act:hover{color:var(--rose);}
+.card-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1rem,2.5vw,1.35rem);font-style:italic;
+  color:var(--cream);line-height:1.6;
+}
+.card-signature{font-size:0.75rem;color:var(--muted);margin-top:10px;text-align:right;}
+
+/* SONGS */
+.song-row{
+  display:flex;align-items:center;gap:16px;
+  padding:14px 20px;
+  background:var(--glass);border:1px solid var(--border);
+  transition:all 0.3s;position:relative;overflow:hidden;
+}
+.song-row::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(139,0,0,0.15),transparent);
+  transform:translateX(-100%);transition:transform 0.4s;
+}
+.song-row:hover::before{transform:translateX(0);}
+.song-num{font-size:0.65rem;color:var(--muted);width:18px;flex-shrink:0;}
+.song-info{flex:1;}
+.song-name{font-size:0.9rem;color:var(--cream);}
+.song-artist{font-size:0.72rem;color:var(--muted);}
+.song-why{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.82rem;color:var(--blush);max-width:160px;text-align:right;}
+.song-link{color:var(--rose);font-size:0.75rem;text-decoration:none;padding:4px 10px;border:1px solid rgba(201,82,106,0.3);transition:all 0.3s;flex-shrink:0;}
+.song-link:hover{background:rgba(201,82,106,0.15);}
+
+/* PHOTOS GRID */
+.photos-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:8px;
+}
+.photo-item{
+  position:relative;aspect-ratio:1;overflow:hidden;
+  border:1px solid var(--border);cursor:pointer;
+  transition:border-color 0.3s;
+}
+.photo-item:hover{border-color:rgba(201,82,106,0.5);}
+.photo-item img{width:100%;height:100%;object-fit:cover;opacity:0.85;transition:opacity 0.3s,transform 0.4s;}
+.photo-item:hover img{opacity:1;transform:scale(1.03);}
+.photo-caption{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.9),transparent);
+  padding:20px 12px 10px;
+  font-size:0.75rem;color:var(--cream);
+  opacity:0;transition:opacity 0.3s;
+}
+.photo-item:hover .photo-caption{opacity:1;}
+.photo-del{
+  position:absolute;top:8px;right:8px;
+  background:rgba(139,0,0,0.7);border:none;color:white;
+  width:24px;height:24px;cursor:pointer;font-size:0.7rem;
+  display:none;align-items:center;justify-content:center;
+  transition:background 0.2s;
+}
+.photo-item:hover .photo-del{display:flex;}
+.photo-del:hover{background:rgba(139,0,0,1);}
+
+/* LIGHTBOX */
+.lightbox{
+  position:fixed;inset:0;background:rgba(0,0,0,0.95);
+  z-index:2000;display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:90vw;max-height:85vh;object-fit:contain;}
+.lightbox-close{
+  position:absolute;top:20px;right:24px;
+  font-size:1.8rem;color:var(--muted);background:none;border:none;cursor:pointer;
+}
+.lightbox-close:hover{color:var(--cream);}
+.lightbox-caption{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:1rem;color:var(--blush);text-align:center;
+}
+
+/* MEMORIES */
+.memories-masonry{
+  columns:2;gap:10px;
+}
+@media(max-width:600px){.memories-masonry{columns:1;}}
+.memory-brick{
+  break-inside:avoid;margin-bottom:10px;
+  border:1px solid var(--border);overflow:hidden;position:relative;
+}
+.memory-brick img{width:100%;display:block;opacity:0.8;transition:opacity 0.3s;}
+.memory-brick:hover img{opacity:1;}
+.memory-info{
+  padding:14px 16px;
+  background:linear-gradient(to top,rgba(13,13,13,0.95),rgba(13,13,13,0.6));
+}
+.memory-title-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--cream);}
+.memory-desc{font-size:0.72rem;color:var(--muted);margin-top:4px;line-height:1.4;}
+.memory-date-tag{font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--rose);margin-top:6px;}
+
+/* CALENDAR */
+.cal-wrap{max-width:600px;margin:0 auto;}
+.cal-card{background:var(--glass);border:1px solid var(--border);padding:28px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.cal-nav{
+  background:none;border:1px solid var(--border);color:var(--rose);
+  cursor:pointer;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;transition:all 0.3s;border-radius:50%;
+}
+.cal-nav:hover{background:rgba(201,82,106,0.15);border-color:var(--rose);}
+.cal-my{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;color:var(--cream);}
+.cal-names{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px;}
+.cal-dn{text-align:center;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:6px 0;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-cell{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;color:var(--cream);border-radius:50%;
+  cursor:pointer;transition:all 0.2s;opacity:0.6;
+  border:1px solid transparent;
+}
+.cal-cell:hover{background:rgba(201,82,106,0.15);border-color:rgba(201,82,106,0.4);opacity:1;}
+.cal-cell.has-data{opacity:1;color:var(--blush);}
+.cal-cell.has-data::after{content:'';display:block;width:3px;height:3px;background:var(--rose);border-radius:50%;position:absolute;bottom:4px;}
+.cal-cell{position:relative;}
+.cal-cell.selected{background:var(--wine);border-color:var(--rose);opacity:1;}
+.cal-cell.today{border-color:rgba(201,82,106,0.5);opacity:1;}
+.cal-cell.empty{opacity:0;pointer-events:none;}
+
+/* DATE FILTER BAR */
+.filter-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:16px 0;margin-bottom:16px;
+}
+.filter-label{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);}
+.filter-date-btn{
+  padding:5px 14px;background:none;
+  border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;font-size:0.72rem;font-family:'Jost',sans-serif;
+  transition:all 0.2s;
+}
+.filter-date-btn.active{border-color:var(--rose);color:var(--rose);background:rgba(201,82,106,0.1);}
+.filter-clear{
+  background:none;border:none;color:var(--muted);
+  cursor:pointer;font-size:0.7rem;text-decoration:underline;
+  font-family:'Jost',sans-serif;
+}
+.filter-clear:hover{color:var(--rose);}
+
+/* NOTIFICATIONS PANEL */
+.notif-panel{
+  position:fixed;top:60px;right:0;bottom:0;
+  width:320px;background:var(--charcoal);
+  border-left:1px solid var(--border);
+  z-index:190;transform:translateX(100%);
+  transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  overflow-y:auto;
+}
+.notif-panel.open{transform:translateX(0);}
+.notif-panel-head{
+  padding:20px 20px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.notif-panel-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--blush);}
+.notif-mark-all{background:none;border:none;color:var(--rose);cursor:pointer;font-size:0.65rem;letter-spacing:0.1em;}
+.notif-item{
+  padding:14px 20px;border-bottom:1px solid rgba(201,82,106,0.07);
+  transition:background 0.2s;
+}
+.notif-item.unread{background:rgba(201,82,106,0.06);}
+.notif-item:hover{background:rgba(255,255,255,0.02);}
+.notif-type{font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--rose);margin-bottom:4px;}
+.notif-preview{font-size:0.82rem;color:var(--cream);line-height:1.4;}
+.notif-time{font-size:0.62rem;color:var(--muted);margin-top:4px;}
+.notif-empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:0.8rem;}
+
+/* UPLOAD AREA */
+.upload-zone{
+  border:1px dashed var(--border);padding:32px;text-align:center;
+  cursor:pointer;transition:all 0.3s;margin-bottom:14px;
+  position:relative;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--rose);background:rgba(201,82,106,0.05);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.upload-icon{font-size:2rem;margin-bottom:8px;}
+.upload-text{font-size:0.75rem;color:var(--muted);}
+.upload-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.upload-thumb{width:64px;height:64px;object-fit:cover;border:1px solid var(--border);}
+.upload-progress{height:2px;background:var(--wine);width:0%;transition:width 0.3s;margin-top:8px;}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:3000;display:flex;flex-direction:column;gap:8px;}
+.toast{
+  padding:12px 20px;background:var(--charcoal);
+  border-left:3px solid var(--rose);
+  font-size:0.8rem;color:var(--cream);
+  animation:toastIn 0.3s ease;min-width:240px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+.toast.success{border-left-color:#4CAF50;}
+.toast.error{border-left-color:#f44336;}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 20px;}
+.empty-state .icon{font-size:2.5rem;margin-bottom:14px;display:block;animation:heartbeat 2.5s ease infinite;}
+@keyframes heartbeat{0%,100%{transform:scale(1);}14%{transform:scale(1.15);}28%{transform:scale(1);}42%{transform:scale(1.08);}70%{transform:scale(1);}}
+.empty-state p{color:var(--muted);font-size:0.82rem;}
+
+/* LOADING */
+.loader{display:flex;align-items:center;justify-content:center;padding:40px;}
+.loader-dot{width:6px;height:6px;background:var(--rose);border-radius:50%;margin:0 3px;animation:bounce 1.2s ease infinite;}
+.loader-dot:nth-child(2){animation-delay:0.2s;}
+.loader-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,80%,100%{transform:scale(0.6);opacity:0.4;}40%{transform:scale(1);opacity:1;}}
+
+/* FOOTER */
+footer{padding:40px;text-align:center;border-top:1px solid rgba(201,82,106,0.08);}
+.footer-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--blush);}
+.footer-sub{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .topnav{padding:0 16px;}
+  .nav-brand{font-size:1.1rem;}
+  .container{padding:0 16px;}
+  .collapsible-inner{padding:16px;}
+  .notif-panel{width:100%;}
+  .song-why{display:none;}
+  .btn-row{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════
+     AUTH SCREEN
+════════════════════════════ -->
+<div id="authScreen">
+  <div class="auth-card">
+    <p class="auth-logo">para ti</p>
+    <p class="auth-sub">✦ nuestro pequeño universo ✦</p>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Entrar</div>
+      <div class="auth-tab" onclick="switchTab('register')">Registrarse</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="field">
+        <label>Correo</label>
+        <input type="email" id="loginEmail" placeholder="tu@correo.com">
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" id="loginBtn" onclick="handleLogin()">Entrar ♥</button>
+      <div class="auth-error" id="loginError"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" style="display:none">
+      <div class="field">
+        <label>Tu nombre</label>
+        <input type="text" id="regName" placeholder="¿Cómo te llamas?">
+      </div>
+      <div class="field">
+        <label>Correo</label>
+        <input type="email" id="regEmail" placeholder="tu@correo.com">
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="regPass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="field">
+        <label>¿Quién eres?</label>
+        <select id="regRole">
+          <option value="yo">Yo (el que creó esto)</option>
+          <option value="ella">Ella (mi amor)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Correo de tu pareja (para notificaciones)</label>
+        <input type="email" id="regPartner" placeholder="pareja@correo.com">
+      </div>
+      <button class="btn-primary" id="registerBtn" onclick="handleRegister()">Crear cuenta ♥</button>
+      <div class="auth-error" id="registerError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     MAIN APP
+════════════════════════════ -->
+<div id="app">
+
+  <!-- NAV -->
+  <nav class="topnav">
+    <span class="nav-brand">para ti ♥</span>
+    <div class="nav-right">
+      <button class="notif-btn" onclick="toggleNotifs()" title="Notificaciones">
+        🔔 <span class="notif-badge" id="notifBadge"></span>
+      </button>
+      <div class="user-chip">Hola, <span id="userName">—</span></div>
+      <button class="logout-btn" onclick="handleLogout()">Salir</button>
+    </div>
+  </nav>
+
+  <!-- NOTIF PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-panel-head">
+      <span class="notif-panel-title">Notificaciones</span>
+      <button class="notif-mark-all" onclick="markAllRead()">Marcar todas como leídas</button>
+    </div>
+    <div id="notifList"><div class="notif-empty">Sin notificaciones aún</div></div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div id="petals"></div>
+    <p class="hero-eyebrow">✦ un pequeño universo solo nuestro ✦</p>
+    <h1 class="hero-title">Hecho con<em>amor</em></h1>
+    <div class="hero-date">
+      <p class="hero-date-label">Hoy es</p>
+      <p class="hero-date-val" id="heroDateVal"></p>
+    </div>
+    <div class="scroll-hint">
+      <span>Explorar</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR SECTION -->
+  <section class="page-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-eyebrow">navega en el tiempo</span>
+        <h2 class="section-title">Elige un <em>día especial</em></h2>
+      </div>
+      <div class="cal-wrap">
+        <div class="cal-card">
+          <div class="cal-header">
+            <button class="cal-nav" id="calPrev">&#8592;</button>
+            <span class="cal-my" id="calMonthYear"></span>
+            <button class="cal-nav" id="calNext">&#8594;</button>
+          </div>
+          <div class="cal-names" id="calNames"></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div id="activeFilterBar" style="display:none" class="filter-bar">
+          <span class="filter-label">Filtrando por:</span>
+          <span class="filter-date-btn active" id="filterDateLabel"></span>
+          <button class="filter-clear" onclick="clearDateFilter()">✕ Ver todo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MESSAGES SECTION -->
+  <section class="page-section">
+    <div class="container">
+      <button class="toggle-btn" onclick="toggleSection('msgs')">
+        <span>💌 &nbsp; Mensajes del día</span>
+        <span class="toggle-icon">▼</span>
+      </button>
+      <div class="collapsible" id="sec-msgs">
+        <div class="collapsible-inner">
+          <button class="add-btn" onclick="openModal('msg')">+ Agregar mensaje</button>
+          <div id="msgsList"><div class="loader"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SONGS SECTION -->
+  <section class="page-section">
+    <div class="container">
+      <button class="toggle-btn" onclick="toggleSection('songs')">
+        <span>🎵 &nbsp; Nuestra música</span>
+        <span class="toggle-icon">▼</span>
+      </button>
+      <div class="collapsible" id="sec-songs">
+        <div class="collapsible-inner">
+          <button class="add-btn" onclick="openModal('song')">+ Agregar canción</button>
+          <div id="songsList"><div class="loader"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS SECTION -->
+  <section class="page-section">
+    <div class="container">
+      <button class="toggle-btn" onclick="toggleSection('photos')">
+        <span>📷 &nbsp; Galería de fotos</span>
+        <span class="toggle-icon">▼</span>
+      </button>
+      <div class="collapsible" id="sec-photos">
+        <div class="collapsible-inner">
+          <button class="add-btn" onclick="openModal('photo')">+ Subir fotos</button>
+          <div id="photosList"><div class="loader"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEOS SECTION -->
+  <section class="page-section">
+    <div class="container">
+      <button class="toggle-btn" onclick="toggleSection('videos')">
+        <span>🎬 &nbsp; Reels y videos</span>
+        <span class="toggle-icon">▼</span>
+      </button>
+      <div class="collapsible" id="sec-videos">
+        <div class="collapsible-inner">
+          <button class="add-btn" onclick="openModal('video')">+ Agregar video</button>
+          <div id="videosList"><div class="loader"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMORIES SECTION -->
+  <section class="page-section">
+    <div class="container">
+      <button class="toggle-btn" onclick="toggleSection('memories')">
+        <span>🌹 &nbsp; Recuerdos especiales</span>
+        <span class="toggle-icon">▼</span>
+      </button>
+      <div class="collapsible" id="sec-memories">
+        <div class="collapsible-inner">
+          <button class="add-btn" onclick="openModal('memory')">+ Agregar recuerdo</button>
+          <div id="memoriesList"><div class="loader"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-line">Cada momento contigo es eterno</p>
+    <p class="footer-sub">— Hecho con amor ✦</p>
+  </footer>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="">
+  <p class="lightbox-caption" id="lightboxCaption"></p>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- Message Modal -->
+<div class="modal-overlay" id="modalMsg">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('msg')">✕</button>
+    <p class="modal-title" id="modalMsgTitle">Nuevo mensaje</p>
+    <input type="hidden" id="editMsgId">
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="msgDate">
+    </div>
+    <div class="field">
+      <label>Mensaje</label>
+      <textarea id="msgText" rows="5" style="resize:vertical"></textarea>
+    </div>
+    <div class="field">
+      <label>Firma (opcional)</label>
+      <input type="text" id="msgSignature" placeholder="Con todo mi amor">
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('msg')">Cancelar</button>
+      <button class="btn-primary" onclick="saveMessage()">Guardar ♥</button>
+    </div>
+  </div>
+</div>
+
+<!-- Song Modal -->
+<div class="modal-overlay" id="modalSong">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('song')">✕</button>
+    <p class="modal-title">Nueva canción</p>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="songDate">
+    </div>
+    <div class="field">
+      <label>Título de la canción</label>
+      <input type="text" id="songTitle" placeholder="Ej: Perfect">
+    </div>
+    <div class="field">
+      <label>Artista</label>
+      <input type="text" id="songArtist" placeholder="Ej: Ed Sheeran">
+    </div>
+    <div class="field">
+      <label>¿Por qué esta canción?</label>
+      <input type="text" id="songWhy" placeholder="Nuestra canción favorita">
+    </div>
+    <div class="field">
+      <label>Link de Spotify (opcional)</label>
+      <input type="url" id="songUrl" placeholder="https://open.spotify.com/...">
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('song')">Cancelar</button>
+      <button class="btn-primary" onclick="saveSong()">Guardar ♥</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Modal -->
+<div class="modal-overlay" id="modalPhoto">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('photo')">✕</button>
+    <p class="modal-title">Subir fotos</p>
+    <div class="field">
+      <label>Fecha del recuerdo</label>
+      <input type="date" id="photoDate">
+    </div>
+    <div class="upload-zone" id="photoUploadZone">
+      <input type="file" id="photoFiles" accept="image/*" multiple onchange="previewPhotos()">
+      <div class="upload-icon">📷</div>
+      <p class="upload-text">Arrastra fotos aquí o haz clic para seleccionar</p>
+      <div class="upload-preview" id="photoPreview"></div>
+      <div class="upload-progress" id="photoProgress"></div>
+    </div>
+    <div class="field">
+      <label>Descripción (opcional)</label>
+      <input type="text" id="photoCaption" placeholder="Este día fue mágico...">
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('photo')">Cancelar</button>
+      <button class="btn-primary" onclick="savePhotos()">Subir fotos ♥</button>
+    </div>
+  </div>
+</div>
+
+<!-- Video Modal -->
+<div class="modal-overlay" id="modalVideo">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('video')">✕</button>
+    <p class="modal-title">Nuevo video / Reel</p>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="videoDate">
+    </div>
+    <div class="field">
+      <label>Título</label>
+      <input type="text" id="videoTitle" placeholder="Ej: Bailando juntos">
+    </div>
+    <div class="field">
+      <label>Link del video (YouTube, Instagram, TikTok...)</label>
+      <input type="url" id="videoUrl" placeholder="https://...">
+    </div>
+    <p style="font-size:0.7rem;color:var(--muted);margin:8px 0 16px">— ó —</p>
+    <div class="upload-zone">
+      <input type="file" id="videoFile" accept="video/*" onchange="previewVideo()">
+      <div class="upload-icon">🎬</div>
+      <p class="upload-text">Sube un video directamente</p>
+      <div class="upload-progress" id="videoProgress"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('video')">Cancelar</button>
+      <button class="btn-primary" onclick="saveVideo()">Guardar ♥</button>
+    </div>
+  </div>
+</div>
+
+<!-- Memory Modal -->
+<div class="modal-overlay" id="modalMemory">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('memory')">✕</button>
+    <p class="modal-title">Nuevo recuerdo</p>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="memoryDate">
+    </div>
+    <div class="field">
+      <label>Título del recuerdo</label>
+      <input type="text" id="memoryTitle" placeholder="Ej: El día que nos conocimos">
+    </div>
+    <div class="field">
+      <label>Descripción</label>
+      <textarea id="memoryDesc" rows="3" style="resize:vertical" placeholder="Cuéntame ese momento..."></textarea>
+    </div>
+    <div class="upload-zone">
+      <input type="file" id="memoryFile" accept="image/*" onchange="previewMemory()">
+      <div class="upload-icon">🌹</div>
+      <p class="upload-text">Foto del recuerdo (opcional)</p>
+      <div class="upload-preview" id="memoryPreview"></div>
+      <div class="upload-progress" id="memoryProgress"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('memory')">Cancelar</button>
+      <button class="btn-primary" onclick="saveMemory()">Guardar ♥</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     JAVASCRIPT
+════════════════════════════ -->
+<script>
+// ╔══════════════════════════════════════╗
+// ║  ⚙️  CONFIGURACIÓN — EDITA ESTO     ║
+// ╚══════════════════════════════════════╝
+const SUPABASE_URL = 'https://kcdqhrbtvksmqtgelzor.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_GxnFaQ464pajZdzaSX0aBQ_Jy3Iv2VN';
+// ════════════════════════════════════════
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ── STATE ──
+let currentUser = null;
+let currentProfile = null;
+let activeDate = null;
+let calDate = new Date();
+let notifChannel = null;
+let allDatesWithData = new Set();
+
+// ══════════════════════════
+// UTILS
+// ══════════════════════════
+const months = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const fmt = d => new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+const today = () => new Date().toISOString().split('T')[0];
+
+function toast(msg, type='success'){
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+
+function showLoader(id){ document.getElementById(id).innerHTML = `<div class="loader"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div>`; }
+
+function emptyState(id, msg='Sin contenido aún'){
+  document.getElementById(id).innerHTML = `<div class="empty-state"><span class="icon">♥</span><p>${msg}</p></div>`;
+}
+
+// ══════════════════════════
+// AUTH
+// ══════════════════════════
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('loginForm').style.display = tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display = tab==='register'?'block':'none';
+}
+
+async function handleLogin(){
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const btn = document.getElementById('loginBtn');
+
+  btn.disabled = true;
+  btn.textContent = 'Entrando...';
+  document.getElementById('loginError').textContent = '';
+
+  // 🔥 Anti-freeze (evita que se quede trabado)
+  const timeout = setTimeout(() => {
+    if (btn && btn.disabled) {
+      btn.disabled = false;
+      btn.textContent = 'Entrar ♥';
+    }
+  }, 8000);
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({
+      email,
+      password: pass
+    });
+
+    if (error) throw error;
+
+    // ✅ Si todo sale bien, cancelamos el timeout
+    clearTimeout(timeout);
+
+    currentUser = data.user;
+    await loadProfile();
+    bootApp();
+
+  } catch (err) {
+    clearTimeout(timeout);
+
+    document.getElementById('loginError').textContent = err.message;
+    btn.disabled = false;
+    btn.textContent = 'Entrar ♥';
+  }
+}
+
+async function handleRegister(){
+  const name = document.getElementById('regName').value;
+  const email = document.getElementById('regEmail').value;
+  const pass = document.getElementById('regPass').value;
+  const role = document.getElementById('regRole').value;
+  const partner = document.getElementById('regPartner').value;
+  const btn = document.getElementById('registerBtn');
+  btn.disabled=true; btn.textContent='Creando cuenta...';
+  document.getElementById('registerError').textContent='';
+
+  const {data,error} = await sb.auth.signUp({email, password:pass});
+  if(error){ document.getElementById('registerError').textContent=error.message; btn.disabled=false; btn.textContent='Crear cuenta ♥'; return; }
+
+  // Insert profile
+  await sb.from('profiles').insert({id:data.user.id, name, email, role, partner_email:partner});
+  btn.disabled=false; btn.textContent='Crear cuenta ♥';
+  toast('Cuenta creada. Revisa tu correo para confirmar.');
+  switchTab('login');
+}
+
+async function handleLogout(){
+  await sb.auth.signOut();
+
+  currentUser = null;
+  currentProfile = null;
+
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+
+  location.reload(); // 🔥 limpia todo estado
+}
+// ══════════════════════════
+// BOOT
+// ══════════════════════════
+sb.auth.onAuthStateChange(async (event, session)=>{
+  if(session?.user){
+    currentUser = session.user;
+    await loadProfile();
+    bootApp();
+  }
+});
+
+async function loadProfile(){
+  const {data} = await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+  currentProfile = data;
+}
+
+function bootApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('userName').textContent = currentProfile?.name || currentUser.email;
+  document.getElementById('heroDateVal').textContent = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  initPetals();
+  initCalendar();
+  loadAllData();
+  loadNotifications();
+  subscribeToNotifications();
+}
+
+// ══════════════════════════
+// PETALS
+// ══════════════════════════
+function initPetals(){
+  const c = document.getElementById('petals');
+  c.innerHTML = '';
+  const syms = ['🌸','✿','❀','♥','✦','❋'];
+  for(let i=0;i<16;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    p.textContent = syms[Math.floor(Math.random()*syms.length)];
+    p.style.left=`${Math.random()*100}%`;
+    p.style.fontSize=`${0.6+Math.random()*1.1}rem`;
+    p.style.animationDuration=`${8+Math.random()*12}s`;
+    p.style.animationDelay=`${Math.random()*8}s`;
+    c.appendChild(p);
+  }
+}
+
+// ══════════════════════════
+// CALENDAR
+// ══════════════════════════
+function initCalendar(){
+  const names = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const c = document.getElementById('calNames');
+  c.innerHTML = names.map(n=>`<div class="cal-dn">${n}</div>`).join('');
+  renderCalendar();
+  document.getElementById('calPrev').onclick=()=>{ calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1); renderCalendar(); };
+  document.getElementById('calNext').onclick=()=>{ calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1); renderCalendar(); };
+}
+
+function renderCalendar(){
+  const y=calDate.getFullYear(), m=calDate.getMonth();
+  document.getElementById('calMonthYear').textContent=`${months[m]} ${y}`;
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const todayStr=today();
+  const g=document.getElementById('calGrid');
+  g.innerHTML='';
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='cal-cell empty';g.appendChild(e);}
+  for(let d=1;d<=days;d++){
+    const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const el=document.createElement('div');
+    el.className='cal-cell';
+    el.textContent=d;
+    if(allDatesWithData.has(dateStr)) el.classList.add('has-data');
+    if(dateStr===todayStr) el.classList.add('today');
+    if(activeDate===dateStr) el.classList.add('selected');
+    el.onclick=()=>selectDate(dateStr);
+    g.appendChild(el);
+  }
+}
+
+function selectDate(dateStr){
+  activeDate = dateStr;
+  renderCalendar();
+  document.getElementById('activeFilterBar').style.display='flex';
+  document.getElementById('filterDateLabel').textContent = fmt(dateStr);
+  loadAllData();
+}
+
+function clearDateFilter(){
+  activeDate=null;
+  document.getElementById('activeFilterBar').style.display='none';
+  renderCalendar();
+  loadAllData();
+}
+
+// ══════════════════════════
+// SECTION TOGGLE
+// ══════════════════════════
+function toggleSection(key){
+  const col=document.getElementById(`sec-${key}`);
+  const btn=col.previousElementSibling;
+  col.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+// ══════════════════════════
+// MODALS
+// ══════════════════════════
+function openModal(type, data=null){
+  const todayVal = today();
+  if(type==='msg'){
+    document.getElementById('editMsgId').value = data?.id||'';
+    document.getElementById('modalMsgTitle').textContent = data ? 'Editar mensaje' : 'Nuevo mensaje';
+    document.getElementById('msgDate').value = data?.date||activeDate||todayVal;
+    document.getElementById('msgText').value = data?.text||'';
+    document.getElementById('msgSignature').value = data?.signature||'';
+    document.getElementById('modalMsg').classList.add('open');
+  } else if(type==='song'){
+    document.getElementById('songDate').value = activeDate||todayVal;
+    document.getElementById('songTitle').value='';
+    document.getElementById('songArtist').value='';
+    document.getElementById('songWhy').value='';
+    document.getElementById('songUrl').value='';
+    document.getElementById('modalSong').classList.add('open');
+  } else if(type==='photo'){
+    document.getElementById('photoDate').value = activeDate||todayVal;
+    document.getElementById('photoCaption').value='';
+    document.getElementById('photoPreview').innerHTML='';
+    document.getElementById('photoFiles').value='';
+    document.getElementById('modalPhoto').classList.add('open');
+  } else if(type==='video'){
+    document.getElementById('videoDate').value = activeDate||todayVal;
+    document.getElementById('videoTitle').value='';
+    document.getElementById('videoUrl').value='';
+    document.getElementById('modalVideo').classList.add('open');
+  } else if(type==='memory'){
+    document.getElementById('memoryDate').value = activeDate||todayVal;
+    document.getElementById('memoryTitle').value='';
+    document.getElementById('memoryDesc').value='';
+    document.getElementById('memoryPreview').innerHTML='';
+    document.getElementById('modalMemory').classList.add('open');
+  }
+}
+
+function closeModal(type){
+  document.getElementById(`modal${type.charAt(0).toUpperCase()+type.slice(1)}`).classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════
+// MESSAGES
+// ══════════════════════════
+async function loadMessages(){
+  showLoader('msgsList');
+  let q = sb.from('messages').select('*,profiles(name)').order('date',{ascending:false});
+  if(activeDate) q = q.eq('date',activeDate);
+  const {data,error} = await q;
+  if(error||!data?.length){ emptyState('msgsList','Aún no hay mensajes para este día'); return; }
+  document.getElementById('msgsList').innerHTML = data.map(m=>`
+    <div class="content-card">
+      <div class="card-meta">
+        <span class="card-date-badge">${fmt(m.date)}</span>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="card-author">por ${m.profiles?.name||'—'}</span>
+          ${m.author_id===currentUser?.id?`
+          <div class="card-actions">
+            <button class="card-act" onclick='openModal("msg",${JSON.stringify(m)})' title="Editar">✏️</button>
+            <button class="card-act" onclick="deleteItem('messages','${m.id}',loadMessages)" title="Eliminar">🗑️</button>
+          </div>`:''}
+        </div>
+      </div>
+      <p class="card-text">"${m.text}"</p>
+      ${m.signature?`<p class="card-signature">— ${m.signature}</p>`:''}
+    </div>`).join('');
+}
+
+async function saveMessage(){
+  const id = document.getElementById('editMsgId').value;
+  const payload = {
+    date: document.getElementById('msgDate').value,
+    text: document.getElementById('msgText').value,
+    signature: document.getElementById('msgSignature').value,
+    author_id: currentUser.id
+  };
+  if(!payload.text.trim()){ toast('Escribe un mensaje','error'); return; }
+  let err;
+  if(id){ ({error:err} = await sb.from('messages').update(payload).eq('id',id)); }
+  else { ({error:err} = await sb.from('messages').insert(payload)); }
+  if(err){ toast(err.message,'error'); return; }
+  toast(id?'Mensaje actualizado ♥':'Mensaje guardado ♥');
+  closeModal('msg');
+  loadMessages();
+  updateDatesSet();
+}
+
+// ══════════════════════════
+// SONGS
+// ══════════════════════════
+async function loadSongs(){
+  showLoader('songsList');
+  let q = sb.from('songs').select('*,profiles(name)').order('date',{ascending:false});
+  if(activeDate) q = q.eq('date',activeDate);
+  const {data} = await q;
+  if(!data?.length){ emptyState('songsList','Aún no hay canciones'); return; }
+  document.getElementById('songsList').innerHTML = `<div style="display:flex;flex-direction:column;gap:2px">` +
+    data.map((s,i)=>`
+    <div class="song-row">
+      <span class="song-num">${String(i+1).padStart(2,'0')}</span>
+      <div class="song-info">
+        <div class="song-name">${s.title}</div>
+        <div class="song-artist">${s.artist}</div>
+      </div>
+      <div class="song-why">${s.why||''}</div>
+      ${s.spotify_url?`<a class="song-link" href="${s.spotify_url}" target="_blank">▶ Escuchar</a>`:''}
+      ${s.author_id===currentUser?.id?`<button class="card-act" onclick="deleteItem('songs','${s.id}',loadSongs)" title="Eliminar" style="flex-shrink:0">🗑️</button>`:''}
+    </div>`).join('') + '</div>';
+}
+
+async function saveSong(){
+  const payload = {
+    date: document.getElementById('songDate').value,
+    title: document.getElementById('songTitle').value,
+    artist: document.getElementById('songArtist').value,
+    why: document.getElementById('songWhy').value,
+    spotify_url: document.getElementById('songUrl').value,
+    author_id: currentUser.id
+  };
+  if(!payload.title||!payload.artist){ toast('Título y artista son requeridos','error'); return; }
+  const {error} = await sb.from('songs').insert(payload);
+  if(error){ toast(error.message,'error'); return; }
+  toast('Canción guardada ♥');
+  closeModal('song');
+  loadSongs();
+  updateDatesSet();
+}
+
+// ══════════════════════════
+// PHOTOS
+// ══════════════════════════
+function previewPhotos(){
+  const files = document.getElementById('photoFiles').files;
+  const prev = document.getElementById('photoPreview');
+  prev.innerHTML='';
+  Array.from(files).forEach(f=>{
+    const img=document.createElement('img');
+    img.className='upload-thumb';
+    img.src=URL.createObjectURL(f);
+    prev.appendChild(img);
+  });
+}
+
+async function loadPhotos(){
+  showLoader('photosList');
+  let q = sb.from('photos').select('*,profiles(name)').order('date',{ascending:false}).order('created_at',{ascending:false});
+  if(activeDate) q = q.eq('date',activeDate);
+  const {data} = await q;
+  if(!data?.length){ emptyState('photosList','Aún no hay fotos en la galería'); return; }
+  document.getElementById('photosList').innerHTML = `<div class="photos-grid">` +
+    data.map(p=>`
+    <div class="photo-item" onclick="openLightbox('${p.public_url}','${(p.caption||'').replace(/'/g,"\\'")}')">
+      <img src="${p.public_url}" alt="${p.caption||''}" loading="lazy">
+      ${p.caption?`<div class="photo-caption">${p.caption}</div>`:''}
+      ${p.author_id===currentUser?.id?`<button class="photo-del" onclick="event.stopPropagation();deletePhoto('${p.id}','${p.storage_path}')">✕</button>`:''}
+    </div>`).join('') + '</div>';
+}
+
+async function savePhotos(){
+  const files = document.getElementById('photoFiles').files;
+  if(!files.length){ toast('Selecciona al menos una foto','error'); return; }
+  const date = document.getElementById('photoDate').value;
+  const caption = document.getElementById('photoCaption').value;
+  const prog = document.getElementById('photoProgress');
+
+  for(let i=0;i<files.length;i++){
+    const f = files[i];
+    prog.style.width = `${((i+1)/files.length*100)}%`;
+    const path = `${currentUser.id}/${Date.now()}_${f.name}`;
+    const {error:upErr} = await sb.storage.from('photos').upload(path,f,{contentType:f.type});
+    if(upErr){ toast(`Error subiendo ${f.name}`,'error'); continue; }
+    const {data:{publicUrl}} = sb.storage.from('photos').getPublicUrl(path);
+    await sb.from('photos').insert({date, caption, storage_path:path, public_url:publicUrl, author_id:currentUser.id});
+  }
+  toast('Fotos subidas ♥');
+  closeModal('photo');
+  loadPhotos();
+  updateDatesSet();
+}
+
+async function deletePhoto(id, path){
+  if(!confirm('¿Eliminar esta foto?')) return;
+  await sb.storage.from('photos').remove([path]);
+  await sb.from('photos').delete().eq('id',id);
+  toast('Foto eliminada');
+  loadPhotos();
+}
+
+function openLightbox(url, caption){
+  document.getElementById('lightboxImg').src=url;
+  document.getElementById('lightboxCaption').textContent=caption;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
+
+// ══════════════════════════
+// VIDEOS
+// ══════════════════════════
+function previewVideo(){ /* opcional: show filename */ }
+
+async function loadVideos(){
+  showLoader('videosList');
+  let q = sb.from('videos').select('*,profiles(name)').order('date',{ascending:false});
+  if(activeDate) q = q.eq('date',activeDate);
+  const {data} = await q;
+  if(!data?.length){ emptyState('videosList','Aún no hay videos'); return; }
+  document.getElementById('videosList').innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">` +
+    data.map(v=>`
+    <div class="content-card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <span style="font-size:2rem">🎬</span>
+      <div style="flex:1">
+        <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--cream)">${v.title}</div>
+        <div style="font-size:0.65rem;color:var(--rose);margin-top:3px">${fmt(v.date)}</div>
+        <div style="font-size:0.7rem;color:var(--muted);margin-top:2px">por ${v.profiles?.name||'—'}</div>
+      </div>
+      ${v.url?`<a href="${v.url}" target="_blank" class="song-link" style="flex-shrink:0">Ver video ▶</a>`:''}
+      ${v.public_url?`<a href="${v.public_url}" target="_blank" class="song-link" style="flex-shrink:0">Ver archivo ▶</a>`:''}
+      ${v.author_id===currentUser?.id?`<button class="card-act" onclick="deleteItem('videos','${v.id}',loadVideos)">🗑️</button>`:''}
+    </div>`).join('') + '</div>';
+}
+
+async function saveVideo(){
+  const title = document.getElementById('videoTitle').value;
+  const url = document.getElementById('videoUrl').value;
+  const date = document.getElementById('videoDate').value;
+  const file = document.getElementById('videoFile').files[0];
+  if(!title){ toast('El título es requerido','error'); return; }
+
+  let public_url = url, storage_path = null;
+
+  if(file && !url){
+    const path = `${currentUser.id}/${Date.now()}_${file.name}`;
+    const prog = document.getElementById('videoProgress');
+    prog.style.width='50%';
+    const {error:upErr} = await sb.storage.from('videos').upload(path,file,{contentType:file.type});
+    if(upErr){ toast(upErr.message,'error'); return; }
+    prog.style.width='100%';
+    const {data:{publicUrl}} = sb.storage.from('videos').getPublicUrl(path);
+    public_url = publicUrl; storage_path = path;
+  }
+
+  const {error} = await sb.from('videos').insert({date,title,url,public_url,storage_path,author_id:currentUser.id});
+  if(error){ toast(error.message,'error'); return; }
+  toast('Video guardado ♥');
+  closeModal('video');
+  loadVideos();
+  updateDatesSet();
+}
+
+// ══════════════════════════
+// MEMORIES
+// ══════════════════════════
+function previewMemory(){
+  const f = document.getElementById('memoryFile').files[0];
+  if(!f) return;
+  const prev = document.getElementById('memoryPreview');
+  prev.innerHTML='';
+  const img=document.createElement('img');
+  img.className='upload-thumb';
+  img.src=URL.createObjectURL(f);
+  prev.appendChild(img);
+}
+
+async function loadMemories(){
+  showLoader('memoriesList');
+  let q = sb.from('memories').select('*,profiles(name)').order('date',{ascending:false});
+  if(activeDate) q = q.eq('date',activeDate);
+  const {data} = await q;
+  if(!data?.length){ emptyState('memoriesList','Aún no hay recuerdos guardados'); return; }
+  document.getElementById('memoriesList').innerHTML = `<div class="memories-masonry">` +
+    data.map(m=>`
+    <div class="memory-brick">
+      ${m.public_url?`<img src="${m.public_url}" alt="${m.title}" loading="lazy" onclick="openLightbox('${m.public_url}','${(m.title||'').replace(/'/g,"\\'")}')">`:
+        `<div style="height:120px;background:linear-gradient(135deg,var(--wine),var(--dark));display:flex;align-items:center;justify-content:center;font-size:2rem">🌹</div>`}
+      <div class="memory-info">
+        <div class="memory-title-text">${m.title}</div>
+        ${m.description?`<div class="memory-desc">${m.description}</div>`:''}
+        <div class="memory-date-tag">${fmt(m.date)}</div>
+        <div style="font-size:0.62rem;color:var(--muted);margin-top:2px">por ${m.profiles?.name||'—'}</div>
+        ${m.author_id===currentUser?.id?`<button class="card-act" onclick="deleteItem('memories','${m.id}',loadMemories)" style="margin-top:6px;padding:0">🗑️ Eliminar</button>`:''}
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+async function saveMemory(){
+  const title = document.getElementById('memoryTitle').value;
+  const desc = document.getElementById('memoryDesc').value;
+  const date = document.getElementById('memoryDate').value;
+  const file = document.getElementById('memoryFile').files[0];
+  if(!title){ toast('El título es requerido','error'); return; }
+
+  let public_url = null, storage_path = null;
+  if(file){
+    const path = `${currentUser.id}/${Date.now()}_${file.name}`;
+    const prog = document.getElementById('memoryProgress');
+    prog.style.width='50%';
+    const {error:upErr} = await sb.storage.from('memories').upload(path,file,{contentType:file.type});
+    if(upErr){ toast(upErr.message,'error'); return; }
+    prog.style.width='100%';
+    const {data:{publicUrl}} = sb.storage.from('memories').getPublicUrl(path);
+    public_url = publicUrl; storage_path = path;
+  }
+
+  const {error} = await sb.from('memories').insert({date,title,description:desc,public_url,storage_path,author_id:currentUser.id});
+  if(error){ toast(error.message,'error'); return; }
+  toast('Recuerdo guardado ♥');
+  closeModal('memory');
+  loadMemories();
+  updateDatesSet();
+}
+
+// ══════════════════════════
+// DELETE
+// ══════════════════════════
+async function deleteItem(table, id, reloadFn){
+  if(!confirm('¿Eliminar este elemento?')) return;
+  await sb.from(table).delete().eq('id',id);
+  toast('Eliminado');
+  reloadFn();
+}
+
+// ══════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════
+async function loadNotifications(){
+  const {data} = await sb.from('notifications')
+    .select('*,from:from_user_id(name)')
+    .eq('to_user_id',currentUser.id)
+    .order('created_at',{ascending:false})
+    .limit(30);
+  renderNotifications(data||[]);
+}
+
+function renderNotifications(data){
+  const unread = data.filter(n=>!n.read).length;
+  document.getElementById('notifBadge').style.display = unread>0?'block':'none';
+  const list = document.getElementById('notifList');
+  if(!data.length){ list.innerHTML='<div class="notif-empty">Sin notificaciones</div>'; return; }
+  const typeLabels={'messages':'💌 Mensaje','songs':'🎵 Canción','photos':'📷 Foto','videos':'🎬 Video','memories':'🌹 Recuerdo'};
+  list.innerHTML = data.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}">
+      <div class="notif-type">${typeLabels[n.type]||n.type} — de ${n.from?.name||'tu pareja'}</div>
+      <div class="notif-preview">${n.content_preview||'Nuevo contenido'}</div>
+      <div class="notif-time">${new Date(n.created_at).toLocaleDateString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join('');
+}
+
+async function markAllRead(){
+  await sb.from('notifications').update({read:true}).eq('to_user_id',currentUser.id).eq('read',false);
+  document.getElementById('notifBadge').style.display='none';
+  loadNotifications();
+}
+
+function toggleNotifs(){
+  const panel = document.getElementById('notifPanel');
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open')) loadNotifications();
+}
+
+function subscribeToNotifications(){
+  if(notifChannel) sb.removeChannel(notifChannel);
+  notifChannel = sb.channel('notifications_'+currentUser.id)
+    .on('postgres_changes',{
+      event:'INSERT', schema:'public', table:'notifications',
+      filter:`to_user_id=eq.${currentUser.id}`
+    }, payload=>{
+      document.getElementById('notifBadge').style.display='block';
+      const typeLabels={'messages':'Mensaje','songs':'Canción','photos':'Foto','videos':'Video','memories':'Recuerdo'};
+      toast(`♥ Nuevo ${typeLabels[payload.new.type]||'contenido'} de tu pareja`);
+    })
+    .subscribe();
+}
+
+// ══════════════════════════
+// DATES SET (for calendar dots)
+// ══════════════════════════
+async function updateDatesSet(){
+  allDatesWithData.clear();
+  const tables = ['messages','songs','photos','videos','memories'];
+  for(const t of tables){
+    const {data} = await sb.from(t).select('date');
+    if(data) data.forEach(r=>allDatesWithData.add(r.date));
+  }
+  renderCalendar();
+}
+
+// ══════════════════════════
+// LOAD ALL DATA
+// ══════════════════════════
+function loadAllData(){
+  loadMessages();
+  loadSongs();
+  loadPhotos();
+  loadVideos();
+  loadMemories();
+  updateDatesSet();
+}
+
+// ══════════════════════════
+//funcion log nueva
+// ═══════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  const { data: { session } } = await sb.auth.getSession();
+
+  if (session?.user) {
+    currentUser = session.user;
+    await loadProfile();
+    bootApp();
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+});
+</script>
+</body>
+</html>
